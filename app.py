@@ -56,7 +56,7 @@ manual_degree, manual_degree_time = measure_runtime(calculate_degree_centrality,
 nx_degree, nx_degree_time = measure_runtime(nx.degree_centrality, G)
 
 manual_pagerank, manual_pagerank_time = measure_runtime(calculate_pagerank, G)
-nx_pagerank, nx_pagerank_time = measure_runtime(nx.pagerank, G)
+nx_pagerank, nx_pagerank_time = measure_runtime(nx.pagerank, G, weight=None)
 
 manual_betweenness, manual_betweenness_time = measure_runtime(calculate_betweenness_centrality, G)
 nx_betweenness, nx_betweenness_time = measure_runtime(nx.betweenness_centrality, G)
@@ -521,8 +521,8 @@ with tab7:
     )
     st.write(
         "- **PageRank** is iterative and NetworkX becomes significantly faster at larger sizes. "
-        "At 200 nodes, NetworkX is around 5x faster, reflecting its use of optimised "
-        "sparse matrix operations compared to the manual Python loop approach."
+        "The saved 200-node comparison records NetworkX around 8.4x faster, although "
+        "the exact difference depends on the graph, hardware, and benchmark run."
     )
     st.write(
         "- **Betweenness Centrality** shows the most interesting behaviour. Despite being "
@@ -739,11 +739,30 @@ with tab9:
     )
 
     level = st.slider("Number of communities", 2, 5, 2)
-    communities = detect_communities_girvan_newman(G, level=level)
 
-    st.subheader(f"Detected {level} Communities")
-    for i, community in enumerate(communities):
-        st.write(f"Community {i+1}: {community}")
+    # Streamlit executes every tab during each rerun, even inactive ones.
+    # Do not run the expensive Girvan-Newman algorithm unnecessarily.
+    if "community_detection_result" not in st.session_state:
+        st.session_state.community_detection_result = None
 
-    fig = draw_communities(G, communities)
-    st.pyplot(fig)
+    if G.number_of_nodes() >= 100:
+        st.caption("Community detection may take a while on large graphs.")
+
+    if st.button("Run community detection", key="run_community_detection"):
+        with st.spinner("Detecting communities..."):
+            communities = detect_communities_girvan_newman(G, level=level)
+        st.session_state.community_detection_result = (
+            dataset_option, level, communities
+        )
+
+    result = st.session_state.community_detection_result
+    if result is not None and result[0] == dataset_option and result[1] == level:
+        communities = result[2]
+        st.subheader(f"Detected {len(communities)} Communities")
+        for i, community in enumerate(communities):
+            st.write(f"Community {i+1}: {community}")
+
+        fig = draw_communities(G, communities)
+        st.pyplot(fig)
+    else:
+        st.info("Choose a dataset and number of communities, then click Run community detection.")
