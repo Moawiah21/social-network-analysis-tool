@@ -56,7 +56,7 @@ manual_degree, manual_degree_time = measure_runtime(calculate_degree_centrality,
 nx_degree, nx_degree_time = measure_runtime(nx.degree_centrality, G)
 
 manual_pagerank, manual_pagerank_time = measure_runtime(calculate_pagerank, G)
-nx_pagerank, nx_pagerank_time = measure_runtime(nx.pagerank, G)
+nx_pagerank, nx_pagerank_time = measure_runtime(nx.pagerank, G, weight=None)
 
 manual_betweenness, manual_betweenness_time = measure_runtime(calculate_betweenness_centrality, G)
 nx_betweenness, nx_betweenness_time = measure_runtime(nx.betweenness_centrality, G)
