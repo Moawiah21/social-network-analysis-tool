@@ -44,6 +44,7 @@ Clone the repository
 
 ```bash
 git clone https://github.com/Moawiah21/social-network-analysis-tool.git
+cd social-network-analysis-tool
 ```
 
 Install the required packages
@@ -57,6 +58,22 @@ Run the application
 ```bash
 streamlit run app.py
 ```
+
+---
+
+## Run automated checks
+
+After installing the dependencies, run:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+GitHub Actions also runs the checks on pushes and pull requests. They compare the four manual centrality implementations with NetworkX and exercise the Streamlit app on startup.
+
+Community detection can be slow on large graphs, so the Communities tab now runs it only when you click **Run community detection**.
+
+The saved benchmark files (`scaling_comparison.csv` and `scaling_results.csv`) contain results from particular runs. Exact timings will vary with the graph, hardware, and environment.
 
 ---
 
