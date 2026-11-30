@@ -56,7 +56,7 @@ class CentralityTests(unittest.TestCase):
         for graph in self.graphs:
             with self.subTest(nodes=graph.number_of_nodes(), edges=graph.number_of_edges()):
                 self.assert_scores_close(
-                    calculate_pagerank(graph), nx.pagerank(graph), 2e-4
+                    calculate_pagerank(graph), nx.pagerank(graph, weight=None), 2e-4
                 )
 
     def test_connected_random_graph_loader(self):
